@@ -1,0 +1,108 @@
+{
+  "contractName": "AcademicAuthorship",
+  "abi": [
+    {
+      "inputs": [
+        {"internalType": "string", "name": "_title", "type": "string"},
+        {"internalType": "string", "name": "_workType", "type": "string"}
+      ],
+      "name": "createWork",
+      "outputs": [{"internalType": "uint256", "name": "workId", "type": "uint256"}],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {"internalType": "uint256", "name": "_workId", "type": "uint256"},
+        {"internalType": "bytes32", "name": "_contentHash", "type": "bytes32"},
+        {"internalType": "string", "name": "_versionLabel", "type": "string"}
+      ],
+      "name": "commitVersion",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [{"internalType": "uint256", "name": "_workId", "type": "uint256"}],
+      "name": "getVersionHistory",
+      "outputs": [{
+        "components": [
+          {"internalType": "address", "name": "author", "type": "address"},
+          {"internalType": "bytes32", "name": "contentHash", "type": "bytes32"},
+          {"internalType": "uint256", "name": "timestamp", "type": "uint256"},
+          {"internalType": "string", "name": "versionLabel", "type": "string"},
+          {"internalType": "bytes32", "name": "previousVersionHash", "type": "bytes32"},
+          {"internalType": "string", "name": "workType", "type": "string"},
+          {"internalType": "string", "name": "title", "type": "string"}
+        ],
+        "internalType": "struct AcademicAuthorship.WorkVersion[]",
+        "name": "versions",
+        "type": "tuple[]"
+      }],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {"internalType": "uint256", "name": "_workId", "type": "uint256"},
+        {"internalType": "bytes32", "name": "_contentHash", "type": "bytes32"}
+      ],
+      "name": "verifyAuthorship",
+      "outputs": [
+        {"internalType": "bool", "name": "exists", "type": "bool"},
+        {"internalType": "uint256", "name": "timestamp", "type": "uint256"},
+        {"internalType": "address", "name": "author", "type": "address"}
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [{"internalType": "uint256", "name": "_workId", "type": "uint256"}],
+      "name": "getWorkDetails",
+      "outputs": [{
+        "components": [
+          {"internalType": "uint256", "name": "workId", "type": "uint256"},
+          {"internalType": "address", "name": "author", "type": "address"},
+          {"internalType": "string", "name": "title", "type": "string"},
+          {"internalType": "string", "name": "workType", "type": "string"},
+          {"internalType": "uint256", "name": "createdAt", "type": "uint256"},
+          {"internalType": "uint256", "name": "versionCount", "type": "uint256"}
+        ],
+        "internalType": "struct AcademicAuthorship.Work",
+        "name": "work",
+        "type": "tuple"
+      }],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [{"internalType": "address", "name": "_user", "type": "address"}],
+      "name": "getUserWorks",
+      "outputs": [{"internalType": "uint256[]", "name": "workIds", "type": "uint256[]"}],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {"indexed": true, "internalType": "uint256", "name": "workId", "type": "uint256"},
+        {"indexed": true, "internalType": "address", "name": "author", "type": "address"},
+        {"indexed": false, "internalType": "string", "name": "title", "type": "string"}
+      ],
+      "name": "WorkCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {"indexed": true, "internalType": "uint256", "name": "workId", "type": "uint256"},
+        {"indexed": true, "internalType": "bytes32", "name": "contentHash", "type": "bytes32"},
+        {"indexed": false, "internalType": "uint256", "name": "timestamp", "type": "uint256"},
+        {"indexed": false, "internalType": "string", "name": "versionLabel", "type": "string"}
+      ],
+      "name": "VersionCommitted",
+      "type": "event"
+    }
+  ]
+}
+

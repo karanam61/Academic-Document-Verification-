@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Proof of Authorship | Blockchain Plagiarism Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <h1 class="nav-title">📚 Academic Authorship</h1>
+                <div class="nav-menu" id="navMenu">
+                    <button class="nav-link active" data-section="landingSection" onclick="showSection('landingSection')">
+                        <span>🏠</span> Home
+                    </button>
+                    <button class="nav-link" data-section="createWorkSection" onclick="showSection('createWorkSection')">
+                        <span>➕</span> Create Work
+                    </button>
+                    <button class="nav-link" data-section="verifyWorkSection" onclick="showSection('verifyWorkSection')">
+                        <span>🔍</span> Verify Work
+                    </button>
+                    <button class="nav-link" data-section="verifySection" onclick="showSection('verifySection')">
+                        <span>🔍</span> Plagiarism Detection
+                    </button>
+                    <button class="nav-link" data-section="myWorksSection" onclick="showSection('myWorksSection'); if(typeof loadUserWorks === 'function') loadUserWorks();">
+                        <span>📁</span> My Works
+                    </button>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button id="connectWalletBtn" class="btn btn-primary">Connect Wallet</button>
+                <div id="walletInfo" class="wallet-info" style="display: none;">
+                    <span id="walletAddress" class="wallet-address"></span>
+                    <button id="disconnectBtn" class="btn btn-secondary btn-small">Disconnect</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Landing Section -->
+        <section id="landingSection" class="section active">
+            <div class="hero-card">
+                <h1 class="hero-title">Academic Proof of Authorship</h1>
+                <p class="hero-subtitle">Immutable blockchain verification for academic work</p>
+                <p class="hero-description">
+                    Timestamp your theses, dissertations, and research papers on the blockchain 
+                    to prove original authorship and defend against plagiarism accusations.
+                </p>
+                
+                <div id="walletStatus" class="wallet-status" style="display: none;">
+                    <div class="status-badge connected">
+                        <span class="status-dot"></span>
+                        <span>Connected: <span id="connectedAddress"></span></span>
+                    </div>
+                    <div class="status-badge network-info" style="margin-top: 0.5rem;">
+                        <span>Network: <span id="networkName">Loading...</span></span>
+                    </div>
+                </div>
+
+                <div class="hero-actions">
+                    <button id="createWorkBtn" class="btn btn-primary btn-large">Create New Work</button>
+                    <button id="verifyAuthorshipBtn" class="btn btn-secondary btn-large">🔍 Check for Plagiarism</button>
+                    <button id="verifyWorkBtn" class="btn btn-secondary btn-large">Verify Work</button>
+                    <button id="myWorksBtn" class="btn btn-outline btn-large">My Works</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Create Work Section -->
+        <section id="createWorkSection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('landingSection')">
+                        <span>←</span> Back to Home
+                    </button>
+                    <h2>Create New Academic Work</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="workTitle">Work Title</label>
+                        <input type="text" id="workTitle" class="input" placeholder="e.g., My Blockchain Thesis">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="workType">Work Type</label>
+                        <select id="workType" class="input">
+                            <option value="thesis">Thesis</option>
+                            <option value="dissertation">Dissertation</option>
+                            <option value="paper">Research Paper</option>
+                            <option value="patent">Patent</option>
+                            <option value="grant">Grant Proposal</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="workContent">Work Content</label>
+                        <textarea id="workContent" class="input" rows="6" placeholder="Paste or type your document content here. The content will be hashed locally before being stored on the blockchain."></textarea>
+                        <p class="form-hint">Content is hashed locally - only the hash is stored on blockchain</p>
+                        <div id="contentHashDisplay" class="file-info" style="display: none; margin-top: 0.5rem;">
+                            <p><strong>Content Hash:</strong> <code id="contentHashValue"></code></p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Co-Authors (Optional - Max 5)</label>
+                        <div id="coAuthorsContainer">
+                            <div class="co-author-input-group">
+                                <input type="text" class="input co-author-input" placeholder="0x..." pattern="^0x[a-fA-F0-9]{40}$">
+                                <button type="button" class="btn btn-secondary btn-small remove-co-author" style="display: none;">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" id="addCoAuthorBtn" class="btn btn-outline btn-small" style="margin-top: 0.5rem;">+ Add Co-Author</button>
+                        <p class="form-hint" style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Enter wallet addresses of co-authors
+                        </p>
+                    </div>
+                    
+                    <button id="createWorkSubmitBtn" class="btn btn-primary btn-block">Create Work</button>
+                    
+                    <div id="createWorkResult" class="result-card" style="display: none;">
+                        <h3>✅ Work Created Successfully!</h3>
+                        <p><strong>Work ID:</strong> <span id="createdWorkId" style="font-family: monospace; font-weight: bold; color: var(--primary-blue); font-size: 1.1rem;"></span>
+                            <button class="btn-copy" data-copy-target="createdWorkId" title="Copy Work ID">📋</button>
+                        </p>
+                        <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">⚠️ <strong>Important:</strong> Save this Work ID! You'll need it to commit versions and verify your work.</p>
+                        <p style="margin-top: 1rem;"><strong>Transaction Hash:</strong></p>
+                        <a id="createWorkTxLink" href="#" target="_blank" class="tx-link"></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Commit Version Section -->
+        <section id="commitVersionSection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('landingSection')">
+                        <span>←</span> Back to Home
+                    </button>
+                    <h2>Commit Version</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="commitWorkId">Work ID</label>
+                        <input type="number" id="commitWorkId" class="input" placeholder="Enter Work ID">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="versionLabel">Version Label</label>
+                        <input type="text" id="versionLabel" class="input" placeholder="e.g., Draft 1, Revision 2, Final">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Upload Document</label>
+                        <div id="fileDropZone" class="file-drop-zone">
+                            <div class="drop-zone-content">
+                                <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <p>Drag and drop your file here</p>
+                                <p class="drop-hint">or click to browse</p>
+                                <input type="file" id="fileInput" class="file-input" accept=".pdf,.doc,.docx,.txt">
+                            </div>
+                        </div>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <p><strong>File:</strong> <span id="fileName"></span></p>
+                            <p><strong>Size:</strong> <span id="fileSize"></span></p>
+                            <p><strong>Hash:</strong> <code id="fileHash"></code></p>
+                        </div>
+                    </div>
+                    
+                    <button id="commitVersionBtn" class="btn btn-primary btn-block" disabled>Commit to Blockchain</button>
+                    
+                    <div id="commitResult" class="result-card" style="display: none;">
+                        <h3>✅ Version Committed Successfully!</h3>
+                        <p><strong>Transaction Hash:</strong></p>
+                        <a id="commitTxLink" href="#" target="_blank" class="tx-link"></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verify Authorship / Plagiarism Detection Section -->
+        <section id="verifySection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('landingSection')">
+                        <span>←</span> Back to Home
+                    </button>
+                    <h2>Plagiarism Detection</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="verifyContent">Paste Content to Check</label>
+                        <textarea id="verifyContent" class="input" rows="8" placeholder="Paste work content here to check for plagiarism"></textarea>
+                        <p class="form-hint">
+                            Paste any text content to search the entire blockchain for matches. Find out who submitted it first and detect potential plagiarism.
+                        </p>
+                    </div>
+                    
+                    <button id="verifyBtn" class="btn btn-primary btn-block">🔍 Check for Plagiarism</button>
+                    
+                    <div id="verifyResult" class="result-card" style="display: none;">
+                        <!-- Original Content (No Matches) -->
+                        <div id="verifyOriginal" style="display: none;">
+                            <h3 class="success">✅ Original Content</h3>
+                            <p>This content has not been submitted to the blockchain yet.</p>
+                        </div>
+                        
+                        <!-- Matches Found -->
+                        <div id="verifyMatches" style="display: none;">
+                            <div class="warning-header">
+                                <h3>⚠️ Content Match Detected!</h3>
+                                <p>This content exists in <strong id="matchCount">0</strong> work(s) on the blockchain.</p>
+                            </div>
+                            
+                            <!-- Primary Author (First Submission) -->
+                            <div id="primaryAuthorCard" class="primary-author-card">
+                                <h3>🏆 PRIMARY AUTHOR (First Submission)</h3>
+                                <div id="primaryAuthorDetails" class="verify-details"></div>
+                            </div>
+                            
+                            <!-- Duplicate Submissions -->
+                            <div id="duplicatesCard" style="display: none;">
+                                <h3>⚠️ DUPLICATE SUBMISSIONS (Plagiarism Detected)</h3>
+                                <div id="duplicatesList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verify Work Authorship Section -->
+        <section id="verifyWorkSection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('landingSection')">
+                        <span>←</span> Back to Home
+                    </button>
+                    <h2>Verify Work Authorship</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="verifyWorkIdInput">Work ID</label>
+                        <input type="number" id="verifyWorkIdInput" class="input" placeholder="Enter Work ID">
+                    </div>
+                    
+                    <button id="verifyWorkSubmitBtn" class="btn btn-primary btn-block">Verify Work</button>
+                    
+                    <div id="verifyWorkResult" class="result-card" style="display: none;">
+                        <div id="verifyWorkSuccess" style="display: none;">
+                            <h3 class="success">✅ Work Found!</h3>
+                            <div class="verify-details">
+                                <p><strong>Work ID:</strong> <span id="verifyWorkIdDisplay" style="font-family: monospace; font-weight: bold; color: var(--primary-blue); font-size: 1.1rem;"></span>
+                                    <button class="btn-copy" data-copy-text="" data-copy-target="verifyWorkIdDisplay" title="Copy Work ID">📋</button>
+                                </p>
+                                <p><strong>Work Title:</strong> <span id="verifyWorkTitle"></span></p>
+                                <p><strong>Work Type:</strong> <span id="verifyWorkType"></span></p>
+                                <p><strong>Primary Author:</strong> 
+                                    <span id="verifyWorkAuthor"></span>
+                                    <button class="btn-copy" data-copy-target="verifyWorkAuthor" title="Copy address">📋</button>
+                                </p>
+                                <div id="verifyWorkCoAuthorsDisplay" style="margin-top: 1rem;">
+                                    <p><strong>Co-Authors:</strong></p>
+                                    <ul id="verifyWorkCoAuthorsList" style="list-style: none; padding-left: 0; margin-top: 0.5rem;"></ul>
+                                    <p id="verifyWorkNoCoAuthors" style="color: var(--text-secondary); font-style: italic; display: none;">No co-authors</p>
+                                </div>
+                                <p><strong>Creation Timestamp:</strong> <span id="verifyWorkCreatedAt"></span></p>
+                                <p><strong>Content Hash:</strong> <code id="verifyWorkContentHash" style="word-break: break-all;"></code>
+                                    <button class="btn-copy" data-copy-target="verifyWorkContentHash" title="Copy hash">📋</button>
+                                </p>
+                                <p><strong>Version Count:</strong> <span id="verifyWorkVersionCount"></span></p>
+                                <p><strong>Transaction Link:</strong></p>
+                                <a id="verifyWorkTxLink" href="#" target="_blank" class="tx-link">View on Etherscan</a>
+                            </div>
+                        </div>
+                        <div id="verifyWorkFailure" style="display: none;">
+                            <h3 class="error">❌ Work Not Found</h3>
+                            <p>Work with this ID does not exist on the blockchain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Works Section -->
+        <section id="myWorksSection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('landingSection')">
+                        <span>←</span> Back to Home
+                    </button>
+                    <h2>My Works</h2>
+                </div>
+                <div class="card-body">
+                    <div id="worksLoading" class="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Loading your works...</p>
+                    </div>
+                    <div id="worksList" class="works-grid"></div>
+                    <div id="noWorks" class="empty-state" style="display: none;">
+                        <p>You haven't created any works yet.</p>
+                        <button class="btn btn-primary" onclick="showSection('createWorkSection')">Create Your First Work</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Version History Section -->
+        <section id="versionHistorySection" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <button class="btn-back" onclick="showSection('myWorksSection'); if(typeof loadUserWorks === 'function') loadUserWorks();">
+                        <span>←</span> Back to My Works
+                    </button>
+                    <h2>Version History</h2>
+                </div>
+                <div class="card-body">
+                    <div id="workDetails" class="work-details-card"></div>
+                    <div id="versionTimeline" class="version-timeline"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p id="loadingText">Processing transaction...</p>
+        </div>
+    </div>
+
+    <!-- Web3.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
+
